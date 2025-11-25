@@ -1,0 +1,169 @@
+╔═══════════════════════════════════════════════════════════════╗
+║           🔐 ANTI-BOT PARAMETER QUICK REFERENCE               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────┐
+│ TARGET URL                                                   │
+├─────────────────────────────────────────────────────────────┤
+│ https://mssdk-sg.byteoversea.com/web/report                 │
+│   ?msToken=FNntD7sr3-7n6w4Ar_XqzGUmm7fu42xk...              │
+│   &X-Bogus=DFSzswVo4snEuyUqCT3FqOVRr3Ea                     │
+│   &X-Gnarly=M5-Z2Hijh9WDothejhld12joubYh...                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PARAMETERS                                                   │
+├───────────────┬─────────────────────────────────────────────┤
+│ msToken       │ ✅ Auto-captured | ⚠️ Can generate (risky) │
+│               │ Format: 128 chars random                    │
+│               │ Expire: ~30 minutes                         │
+├───────────────┼─────────────────────────────────────────────┤
+│ X-Bogus       │ ✅ Auto-captured | ⚠️ Can generate (risky) │
+│               │ Format: 28 chars alphanumeric               │
+│               │ Session-based                               │
+├───────────────┼─────────────────────────────────────────────┤
+│ X-Gnarly      │ ✅ Auto-captured | ❌ CANNOT GENERATE       │
+│               │ Format: Complex encoded string              │
+│               │ **MUST CAPTURE FROM REAL REQUEST**          │
+└───────────────┴─────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ API MESSAGES                                                 │
+├─────────────────────────────────────────────────────────────┤
+│ Get Cached Parameters:                                       │
+│ chrome.runtime.sendMessage(                                  │
+│   { action: 'getAntiBotParams' },                           │
+│   (res) => console.log(res.params)                          │
+│ );                                                           │
+├─────────────────────────────────────────────────────────────┤
+│ Get URL Logs:                                                │
+│ chrome.runtime.sendMessage(                                  │
+│   { action: 'getUrlLogs' },                                 │
+│   (res) => console.log(res.logs)                            │
+│ );                                                           │
+├─────────────────────────────────────────────────────────────┤
+│ Generate (Testing Only):                                     │
+│ chrome.runtime.sendMessage(                                  │
+│   { action: 'generateAntiBotParams' },                      │
+│   (res) => console.log(res.params)                          │
+│ );                                                           │
+├─────────────────────────────────────────────────────────────┤
+│ Clear Logs:                                                  │
+│ chrome.runtime.sendMessage({ action: 'clearLogs' });        │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ CONSOLE LOGGING FORMAT                                       │
+├─────────────────────────────────────────────────────────────┤
+│ 🌐 URL Execution Log                                        │
+│ ├─ ⏰ Time: 14:30:45                                        │
+│ ├─ 📍 Context: Web Request Intercepted                     │
+│ ├─ 🔗 URL: https://mssdk-sg.byteoversea.com/web/report     │
+│ ├─ 🔑 Parameters:                                           │
+│ │   ├─ msToken: FNntD7sr3...                               │
+│ │   ├─ xBogus: DFSzswVo4snE...                             │
+│ │   └─ xGnarly: M5-Z2Hijh9WD...                            │
+│ └─ 📚 Stack: at logUrlExecution...                         │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ USAGE EXAMPLE                                                │
+├─────────────────────────────────────────────────────────────┤
+│ chrome.runtime.sendMessage(                                  │
+│   { action: 'getAntiBotParams' },                           │
+│   async (response) => {                                      │
+│     const params = response.params;                          │
+│                                                              │
+│     // Build URL                                             │
+│     const url = new URL('https://api.example.com');         │
+│     url.searchParams.set('msToken', params.msToken);        │
+│     url.searchParams.set('X-Bogus', params.xBogus);         │
+│     url.searchParams.set('X-Gnarly', params.xGnarly);       │
+│                                                              │
+│     // Fetch                                                 │
+│     const res = await fetch(url.toString());                │
+│     console.log(await res.json());                          │
+│   }                                                          │
+│ );                                                           │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ BEST PRACTICES                                               │
+├─────────────────────────────────────────────────────────────┤
+│ ✅ DO:                                                       │
+│   • Use captured parameters from real requests              │
+│   • Check parameter expiry (< 30 min for msToken)          │
+│   • Monitor logs to ensure capture                          │
+│   • Refresh parameters if request fails 403/401            │
+│                                                              │
+│ ❌ DON'T:                                                    │
+│   • Generate X-Gnarly (must capture!)                       │
+│   • Hardcode parameters                                     │
+│   • Share parameters (session-specific)                     │
+│   • Ignore expiry time                                      │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ TROUBLESHOOTING                                              │
+├─────────────────────────────────────────────────────────────┤
+│ Parameters not captured?                                     │
+│   → Check extension permissions for *.byteoversea.com       │
+│   → Open DevTools > Network tab                             │
+│   → Refresh page to trigger new request                     │
+│                                                              │
+│ Request fails with captured parameters?                      │
+│   → Check if parameters expired (> 30 min)                  │
+│   → Verify X-Gnarly is captured (not generated)             │
+│   → Check other required headers (Cookie, User-Agent)       │
+│   → Capture fresh parameters                                │
+│                                                              │
+│ Logs not appearing?                                          │
+│   → Check console for errors                                │
+│   → Verify: "✅ Web Request Listener registered"            │
+│   → Reload extension                                        │
+│   → Open DevTools > Console while browsing                  │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ FILES                                                        │
+├─────────────────────────────────────────────────────────────┤
+│ 📄 URL_LOGGING_GUIDE.md     - Complete documentation        │
+│ 📄 IMPLEMENTATION_SUMMARY.md - Implementation details        │
+│ 🧪 test-antibot.html        - Interactive test page         │
+│ 🔧 background.js            - Core logging system           │
+│ 🖼️  popup.html              - Extension UI                  │
+│ ⚙️  manifest.json           - Extension config              │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ QUICK START                                                  │
+├─────────────────────────────────────────────────────────────┤
+│ 1. Load extension: chrome://extensions                      │
+│ 2. Open TikTok Affiliate page                               │
+│ 3. Click extension icon → View logs                         │
+│ 4. Use captured parameters in your code                     │
+│ 5. Optional: Open test-antibot.html for testing             │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ PERFORMANCE & LIMITS                                         │
+├─────────────────────────────────────────────────────────────┤
+│ • Max logs: 100 entries (auto-cleanup)                      │
+│ • Memory usage: ~50KB for 100 logs                          │
+│ • Popup update: Every 2 seconds                             │
+│ • Web request: Zero overhead (passive)                      │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ SECURITY NOTES                                               │
+├─────────────────────────────────────────────────────────────┤
+│ ⚠️  Anti-bot parameters are SENSITIVE:                      │
+│     • Treat like API tokens/passwords                       │
+│     • Do NOT log to external services                       │
+│     • Do NOT commit to public repos                         │
+│     • Session-specific, device-specific                     │
+└─────────────────────────────────────────────────────────────┘
+
+╔═══════════════════════════════════════════════════════════════╗
+║  Version 2.0.0 | November 21, 2025 | Production Ready        ║
+╚═══════════════════════════════════════════════════════════════╝

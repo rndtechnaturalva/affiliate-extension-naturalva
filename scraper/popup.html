@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalodata Creator Scraper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f5f5f5;
+      padding: 16px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .status.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+
+    .status.error {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+
+    .status.warning {
+      background: #fff3e0;
+      color: #e65100;
+      border: 1px solid #ffe0b2;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    input, select {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1976d2;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #1976d2;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1565c0;
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #eeeeee;
+    }
+
+    .btn-success {
+      background: #2e7d32;
+      color: white;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #1b5e20;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .progress {
+      margin-top: 16px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #1976d2;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+    }
+
+    .results {
+      margin-top: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 12px;
+      background: #fafafa;
+    }
+
+    .result-item {
+      padding: 8px;
+      margin-bottom: 6px;
+      background: white;
+      border-radius: 4px;
+      font-size: 12px;
+      border-left: 3px solid #1976d2;
+    }
+
+    .result-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #1976d2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Kalodata Creator Scraper</h1>
+    <p class="subtitle">Extract creator contacts from Kalodata</p>
+
+    <div id="statusDiv" class="status hidden"></div>
+
+    <div class="controls">
+      <div class="input-group">
+        <label for="shopId">Shop ID (optional):</label>
+        <input type="text" id="shopId" placeholder="Auto-detected or enter manually">
+      </div>
+
+      <div class="input-group">
+        <label for="pageSize">Items per page:</label>
+        <input type="number" id="pageSize" value="20" min="1" max="100">
+      </div>
+
+      <div class="input-group">
+        <label for="maxPages">Max pages (0 = all):</label>
+        <input type="number" id="maxPages" value="0" min="0">
+      </div>
+
+      <div class="input-group">
+        <label for="region">Region:</label>
+        <select id="region">
+          <option value="US">United States</option>
+          <option value="VN">Vietnam</option>
+          <option value="ID">Indonesia</option>
+          <option value="SG">Singapore</option>
+          <option value="TH">Thailand</option>
+          <option value="MY">Malaysia</option>
+          <option value="PH">Philippines</option>
+          <option value="GB">United Kingdom</option>
+          <option value="JP">Japan</option>
+        </select>
+      </div>
+
+      <button id="startBtn" class="btn-primary">
+        Start Scraping
+      </button>
+
+      <button id="exportBtn" class="btn-success hidden">
+        Export to JSON
+      </button>
+
+      <button id="openKalodataBtn" class="btn-secondary">
+        Open Kalodata
+      </button>
+    </div>
+
+    <div id="progress" class="progress hidden">
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="progressText" class="progress-text">Processing...</div>
+    </div>
+
+    <div id="results" class="results hidden"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

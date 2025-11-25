@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "TikTok Affiliate Credentials Monitor",
+  "version": "2.0.0",
+  "description": "Monitor dan capture credentials dari TikTok Affiliate secara real-time",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://affiliate-id.tokopedia.com/*",
+    "https://affiliate.nhi.co.id/*",
+    "https://*.byteoversea.com/*",
+    "https://mssdk-sg.byteoversea.com/*",
+    "https://www.kalodata.com/*",
+    "https://kaloboost.proboost.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["page-context-helper.js"],
+      "matches": ["https://affiliate-id.tokopedia.com/*"]
+    }
+  ]
+}

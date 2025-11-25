@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anti-Bot Parameter Tester</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+    }
+
+    .section h2 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .param-display {
+      display: grid;
+      gap: 12px;
+    }
+
+    .param-item {
+      display: grid;
+      gap: 6px;
+    }
+
+    .param-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+    }
+
+    .param-value {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      padding: 10px;
+      background: white;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      word-break: break-all;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status.warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .logs {
+      max-height: 300px;
+      overflow-y: auto;
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+
+    .log-entry {
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #374151;
+      border-radius: 4px;
+      border-left: 3px solid #10b981;
+    }
+
+    .log-time {
+      color: #10b981;
+      font-weight: 600;
+    }
+
+    .log-url {
+      color: #60a5fa;
+      margin-top: 4px;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .alert-info {
+      background: #dbeafe;
+      color: #1e40af;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border-left: 4px solid #fbbf24;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Anti-Bot Parameter Tester</h1>
+    <p class="subtitle">Test and monitor anti-bot parameters from ByteOversea</p>
+
+    <div class="alert alert-info">
+      <strong>ℹ️ Instructions:</strong> Make sure the Chrome extension is installed and active. 
+      Open a TikTok Affiliate page in another tab to capture real parameters.
+    </div>
+
+    <div class="section">
+      <h2>📊 Current Parameters <span id="param-status" class="status warning">Not Loaded</span></h2>
+      
+      <div class="button-group" style="margin-bottom: 20px;">
+        <button class="btn-primary" onclick="loadParameters()">🔄 Refresh Parameters</button>
+        <button class="btn-secondary" onclick="generateParameters()">⚡ Generate New (Testing)</button>
+        <button class="btn-secondary" onclick="testParameters()">🧪 Test Parameters</button>
+      </div>
+
+      <div class="param-display">
+        <div class="param-item">
+          <div class="param-label">msToken</div>
+          <div class="param-value" id="mstoken-value">-</div>
+        </div>
+        <div class="param-item">
+          <div class="param-label">X-Bogus</div>
+          <div class="param-value" id="xbogus-value">-</div>
+        </div>
+        <div class="param-item">
+          <div class="param-label">X-Gnarly</div>
+          <div class="param-value" id="xgnarly-value">-</div>
+        </div>
+        <div class="param-item">
+          <div class="param-label">Last Updated</div>
+          <div class="param-value" id="last-updated">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>🌐 URL Execution Logs <span id="log-count" class="status success">0 logs</span></h2>
+      
+      <div class="button-group" style="margin-bottom: 20px;">
+        <button class="btn-primary" onclick="loadLogs()">🔄 Refresh Logs</button>
+        <button class="btn-secondary" onclick="clearLogs()">🗑️ Clear Logs</button>
+        <button class="btn-secondary" onclick="exportLogs()">📥 Export JSON</button>
+      </div>
+
+      <div class="logs" id="logs-container">
+        <div style="text-align: center; color: #9ca3af;">No logs yet. Open TikTok Affiliate to start capturing.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>🧪 Test Request Builder</h2>
+      
+      <div class="alert alert-warning">
+        <strong>⚠️ Warning:</strong> Generated parameters may not work. Always use captured parameters from real requests.
+      </div>
+
+      <div class="param-item">
+        <div class="param-label">Test URL</div>
+        <input type="text" id="test-url" class="param-value" 
+               value="https://mssdk-sg.byteoversea.com/web/report" 
+               style="border: 2px solid #667eea;">
+      </div>
+
+      <div class="button-group" style="margin-top: 15px;">
+        <button class="btn-primary" onclick="buildTestUrl()">🔨 Build URL with Params</button>
+        <button class="btn-secondary" onclick="copyTestUrl()">📋 Copy to Clipboard</button>
+      </div>
+
+      <div class="param-item" style="margin-top: 15px;">
+        <div class="param-label">Built URL</div>
+        <div class="param-value" id="built-url" style="color: #3b82f6;">-</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentParams = null;
+    let currentLogs = [];
+
+    // Auto-refresh setiap 3 detik
+    setInterval(() => {
+      loadParameters();
+      loadLogs();
+    }, 3000);
+
+    async function loadParameters() {
+      try {
+        chrome.runtime.sendMessage({ action: 'getAntiBotParams' }, (response) => {
+          if (chrome.runtime.lastError) {
+            document.getElementById('param-status').textContent = 'Extension Error';
+            document.getElementById('param-status').className = 'status error';
+            return;
+          }
+
+          if (response?.success) {
+            currentParams = response.params;
+            
+            document.getElementById('mstoken-value').textContent = 
+              currentParams.msToken || 'Not captured yet';
+            document.getElementById('xbogus-value').textContent = 
+              currentParams.xBogus || 'Not captured yet';
+            document.getElementById('xgnarly-value').textContent = 
+              currentParams.xGnarly || 'Not captured yet';
+            document.getElementById('last-updated').textContent = 
+              currentParams.lastUpdated 
+                ? new Date(currentParams.lastUpdated).toLocaleString() 
+                : 'Never';
+
+            if (response.isCached && currentParams.msToken) {
+              document.getElementById('param-status').textContent = 'Cached ✅';
+              document.getElementById('param-status').className = 'status success';
+            } else {
+              document.getElementById('param-status').textContent = 'Not Captured';
+              document.getElementById('param-status').className = 'status warning';
+            }
+          }
+        });
+      } catch (error) {
+        console.error('Error loading parameters:', error);
+      }
+    }
+
+    async function generateParameters() {
+      document.getElementById('param-status').textContent = 'Generating...';
+      document.getElementById('param-status').className = 'status warning';
+
+      chrome.runtime.sendMessage({ action: 'generateAntiBotParams' }, (response) => {
+        if (response?.success) {
+          alert('⚠️ Parameters generated (may not work in production). Use captured params for best results.');
+          loadParameters();
+        } else {
+          alert('❌ Error generating parameters: ' + (response?.error || 'Unknown'));
+        }
+      });
+    }
+
+    async function loadLogs() {
+      try {
+        chrome.runtime.sendMessage({ action: 'getUrlLogs' }, (response) => {
+          if (response?.success) {
+            currentLogs = response.logs || [];
+            document.getElementById('log-count').textContent = currentLogs.length + ' logs';
+
+            const container = document.getElementById('logs-container');
+            
+            if (currentLogs.length === 0) {
+              container.innerHTML = '<div style="text-align: center; color: #9ca3af;">No logs yet.</div>';
+              return;
+            }
+
+            container.innerHTML = currentLogs.slice(0, 20).map(log => {
+              const time = new Date(log.timestamp).toLocaleTimeString();
+              return `
+                <div class="log-entry">
+                  <div class="log-time">${time} - ${log.context}</div>
+                  <div class="log-url">${log.baseUrl}</div>
+                  ${log.parameters.msToken ? `<div>msToken: ${log.parameters.msToken.substring(0, 50)}...</div>` : ''}
+                  ${log.parameters.xBogus ? `<div>X-Bogus: ${log.parameters.xBogus}</div>` : ''}
+                </div>
+              `;
+            }).join('');
+          }
+        });
+      } catch (error) {
+        console.error('Error loading logs:', error);
+      }
+    }
+
+    async function clearLogs() {
+      if (!confirm('Clear all logs?')) return;
+
+      chrome.runtime.sendMessage({ action: 'clearLogs' }, (response) => {
+        if (response?.success) {
+          loadLogs();
+        }
+      });
+    }
+
+    function exportLogs() {
+      const dataStr = JSON.stringify(currentLogs, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `url-logs-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildTestUrl() {
+      if (!currentParams || !currentParams.msToken) {
+        alert('❌ No parameters available. Please capture from real request first.');
+        return;
+      }
+
+      const baseUrl = document.getElementById('test-url').value;
+      const url = new URL(baseUrl);
+      
+      if (currentParams.msToken) url.searchParams.set('msToken', currentParams.msToken);
+      if (currentParams.xBogus) url.searchParams.set('X-Bogus', currentParams.xBogus);
+      if (currentParams.xGnarly) url.searchParams.set('X-Gnarly', currentParams.xGnarly);
+
+      document.getElementById('built-url').textContent = url.toString();
+    }
+
+    function copyTestUrl() {
+      const builtUrl = document.getElementById('built-url').textContent;
+      if (builtUrl === '-') {
+        alert('Build URL first!');
+        return;
+      }
+
+      navigator.clipboard.writeText(builtUrl).then(() => {
+        alert('✅ URL copied to clipboard!');
+      });
+    }
+
+    function testParameters() {
+      if (!currentParams || !currentParams.msToken) {
+        alert('❌ No parameters to test. Capture from real request first.');
+        return;
+      }
+
+      alert(`📊 Parameter Status:
+      
+msToken: ${currentParams.msToken ? '✅ Available' : '❌ Missing'}
+X-Bogus: ${currentParams.xBogus ? '✅ Available' : '❌ Missing'}
+X-Gnarly: ${currentParams.xGnarly ? '✅ Available' : '⚠️ Missing (REQUIRED!)'}
+
+Last Updated: ${currentParams.lastUpdated ? new Date(currentParams.lastUpdated).toLocaleString() : 'Never'}
+
+${!currentParams.xGnarly ? '\n⚠️ X-Gnarly is REQUIRED and cannot be generated. Capture from real request!' : ''}
+      `);
+    }
+
+    // Load on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadParameters();
+      loadLogs();
+    });
+  </script>
+</body>
+</html>

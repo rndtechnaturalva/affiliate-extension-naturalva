@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credentials Monitor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 550px;
+      min-height: 500px;
+      max-height: 700px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #333;
+      text-align: center;
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      text-align: center;
+      font-size: 13px;
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .status.detected {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .cred-item {
+      margin-bottom: 12px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .cred-label {
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .cred-value {
+      color: #333;
+      word-break: break-all;
+      font-family: 'Courier New', monospace;
+    }
+
+    .update-info {
+      text-align: center;
+      font-size: 11px;
+      color: #666;
+      margin-top: 12px;
+    }
+
+    .task-section {
+      margin-top: 16px;
+      padding: 16px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .task-header {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .task-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .task-status.idle {
+      background: #e5e7eb;
+      color: #6b7280;
+    }
+
+    .task-status.executing {
+      background: #dbeafe;
+      color: #1e40af;
+      animation: pulse 2s infinite;
+    }
+
+    .task-status.completed {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .task-metrics {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: white;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .metric-label {
+      font-size: 9px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric.active .metric-value {
+      color: #10b981;
+      animation: pulse 1.5s infinite;
+    }
+
+    .metric.queued .metric-value {
+      color: #f59e0b;
+    }
+
+    .task-list {
+      max-height: 250px;
+      overflow-y: auto;
+      background: white;
+      border-radius: 6px;
+      padding: 8px;
+    }
+
+    .task-item {
+      padding: 10px;
+      background: #f9fafb;
+      border-left: 4px solid #667eea;
+      margin-bottom: 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .task-item:hover {
+      background: #f3f4f6;
+      transform: translateX(2px);
+    }
+
+    .task-item.success {
+      border-left-color: #10b981;
+    }
+
+    .task-item.failed {
+      border-left-color: #ef4444;
+    }
+
+    .task-item.executing {
+      border-left-color: #3b82f6;
+      animation: taskPulse 2s infinite;
+    }
+
+    @keyframes taskPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .task-id {
+      font-weight: 600;
+      color: #667eea;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-url {
+      color: #666;
+      font-size: 10px;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'Courier New', monospace;
+    }
+
+    .task-time {
+      color: #9ca3af;
+      font-size: 9px;
+    }
+
+    .url-logs-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px solid #e5e7eb;
+    }
+
+    .logs-header {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logs-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #f3f4f6;
+      transition: background 0.2s;
+    }
+
+    .btn-small:hover {
+      background: #e5e7eb;
+    }
+
+    .url-logs-list {
+      max-height: 250px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+    }
+
+    .log-item {
+      padding: 10px;
+      background: #f8f9fa;
+      border-left: 3px solid #10b981;
+      margin-bottom: 8px;
+      font-size: 11px;
+      border-radius: 4px;
+    }
+
+    .log-time {
+      font-weight: 600;
+      color: #10b981;
+      margin-bottom: 4px;
+    }
+
+    .log-context {
+      color: #666;
+      font-size: 10px;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+
+    .log-url {
+      color: #333;
+      word-break: break-all;
+      margin-bottom: 6px;
+      padding: 4px;
+      background: white;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+    }
+
+    .log-params {
+      display: grid;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .log-param {
+      font-size: 10px;
+      color: #555;
+      font-family: 'Courier New', monospace;
+    }
+
+    .log-param strong {
+      color: #667eea;
+    }
+
+    .antibot-section {
+      padding: 12px;
+      background: #fef3c7;
+      border-radius: 8px;
+      border: 2px solid #fbbf24;
+    }
+
+    .antibot-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: #92400e;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .antibot-params {
+      display: grid;
+      gap: 8px;
+    }
+
+    .param-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .param-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #92400e;
+      text-transform: uppercase;
+    }
+
+    .param-value {
+      font-size: 10px;
+      color: #333;
+      word-break: break-all;
+      font-family: 'Courier New', monospace;
+      background: white;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .param-status {
+      margin-top: 6px;
+      text-align: center;
+      color: #92400e;
+    }
+
+    .param-status.cached {
+      color: #10b981;
+    }
+
+    .param-status.error {
+      color: #ef4444;
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-bottom: 16px;
+    }
+
+    .connection-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .connection-dot.connected {
+      background: #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .polling-section {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #fbbf24;
+    }
+    
+    .polling-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: white;
+      margin-bottom: 4px;
+      border-radius: 4px;
+      font-size: 11px;
+      border-left: 3px solid #e5e7eb;
+    }
+    
+    .polling-item.has-task {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+    
+    .polling-item.error {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+    
+    .polling-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+    
+    .polling-number {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .polling-result {
+      font-size: 10px;
+      color: #666;
+    }
+    
+    .polling-result.success {
+      color: #10b981;
+      font-weight: 600;
+    }
+    
+    .polling-result.error {
+      color: #ef4444;
+    }
+    
+    .polling-time {
+      font-size: 9px;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+
+    .connection-text {
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .empty-state {
+      color: #9ca3af;
+      font-size: 11px;
+      text-align: center;
+      padding: 30px 20px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Credentials Monitor</h1>
+    
+    <div id="status" class="status">⏰ Auto-update setiap 1 detik...</div>
+    
+    <div id="credentials"></div>
+    
+    <div class="update-info">
+      Last update: <span id="last-update">-</span>
+    </div>
+
+    <div class="connection-status">
+      <div id="connection-dot" class="connection-dot"></div>
+      <span class="connection-text" id="connection-text">Connecting to Socket.IO...</span>
+    </div>
+
+    <div class="connection-status" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600;">
+      <div id="polling-dot" class="connection-dot"></div>
+      <span class="connection-text" id="polling-text">Polling: Checking...</span>
+    </div>
+
+    <div class="task-section">
+      <div class="task-header">
+        <div class="task-header-left">
+          ⚡ Task Execution
+        </div>
+        <span id="task-status" class="task-status idle">Idle</span>
+      </div>
+      
+      <div class="task-metrics">
+        <div class="metric active">
+          <div id="active-count" class="metric-value">0</div>
+          <div class="metric-label">Active</div>
+        </div>
+        <div class="metric queued">
+          <div id="queued-count" class="metric-value">0</div>
+          <div class="metric-label">Queued</div>
+        </div>
+        <div class="metric">
+          <div id="completed-count" class="metric-value">0</div>
+          <div class="metric-label">Completed</div>
+        </div>
+        <div class="metric">
+          <div id="failed-count" class="metric-value">0</div>
+          <div class="metric-label">Failed</div>
+        </div>
+      </div>
+      
+      <div id="task-list" class="task-list">
+        <div class="empty-state">
+          No tasks yet. Waiting for task execution...
+        </div>
+      </div>
+    </div>
+
+    <div class="task-section polling-section">
+      <div class="task-header">
+        <div class="task-header-left">
+          🔄 Polling Activity
+        </div>
+        <span id="poll-counter" class="task-status idle">0 polls</span>
+      </div>
+      
+      <div id="polling-logs" class="task-list" style="max-height: 200px; background: white; padding: 8px;">
+        <div class="empty-state">
+          Waiting for first poll...
+        </div>
+      </div>
+    </div>
+
+    <div class="url-logs-section">
+      <div class="logs-header">
+        <span>🔍 Script Execution Tracker</span>
+        <div class="logs-actions">
+          <button id="refresh-logs" class="btn-small">🔄</button>
+          <button id="clear-logs" class="btn-small">🗑️</button>
+        </div>
+      </div>
+      <div id="url-logs-list" class="url-logs-list">
+        <div style="color: #999; font-size: 11px; text-align: center; padding: 20px;">
+          No scripts detected yet. Open TikTok/Tokopedia page.
+        </div>
+      </div>
+      
+      <div class="antibot-section">
+        <div class="antibot-header">
+          🔐 Anti-Bot Parameters
+          <button id="generate-params" class="btn-small">Generate</button>
+        </div>
+        <div id="antibot-params" class="antibot-params">
+          <div class="param-item">
+            <span class="param-label">msToken:</span>
+            <span id="param-mstoken" class="param-value">-</span>
+          </div>
+          <div class="param-item">
+            <span class="param-label">X-Bogus:</span>
+            <span id="param-xbogus" class="param-value">-</span>
+          </div>
+          <div class="param-item">
+            <span class="param-label">X-Gnarly:</span>
+            <span id="param-xgnarly" class="param-value">-</span>
+          </div>
+          <div class="param-status" id="param-status">
+            <small>Click Generate or capture from real request</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
